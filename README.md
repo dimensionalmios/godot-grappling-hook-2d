@@ -25,7 +25,7 @@ extends CharacterBody2D
 @onready var hook: GrapplingHook2D = $GrapplingHook2D
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		hook.fire(get_global_mouse_position())
 	if event.is_action_pressed(&"ui_accept"):
 		hook.release()
@@ -57,7 +57,7 @@ air control when there is no rope, ask `hook.is_hooked()`.
 - The rope bends around every corner it meets and straightens when the character comes back. A
   bent rope keeps its length. Turn `wraps` off for a rope that goes straight through.
 - The hook and every bend follow the body they hold: a moving platform carries the rope with it.
-  When the hook's surface is freed, when its tile is erased, or when its layer or its shapes are
+  When the hook's surface is freed, when its tile is erased (on a `TileMapLayer`), or when its layer or its shapes are
   turned off, the rope lets go and `released` is emitted. A crate that goes while the rope is bent
   on it only takes its bend away.
 - The rays never see the bodies the hook sits under: your character, whatever nodes are between
@@ -71,7 +71,7 @@ extends CharacterBody2D
 @onready var hook: GrapplingHook2D = $GrapplingHook2D
 @onready var aim_mark: Node2D = $AimMark     # any sprite of yours
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	hook.reel(Input.get_axis(&"ui_down", &"ui_up") * 200.0 * delta)
 	var found := hook.look_for(get_global_mouse_position())
 	aim_mark.visible = not found.is_empty()
@@ -100,15 +100,18 @@ func _process(delta: float) -> void:
 | `draw_rope` | turn it off to draw your own rope from `get_rope_points()` |
 
 Methods: `fire(target)`, `release()`, `reel(pixels)`, `swing(velocity, delta)`,
-`look_for(target)`, `add_exception(body)`, `hide_return()` (after a teleport: the hook on its way back is dropped), `is_hooked()`, `is_flying()`, `get_hook_position()`,
+`look_for(target)`, `add_exception(body)`, `hide_return()` (the hook on its way back is dropped at once), `is_hooked()`, `is_flying()`, `get_hook_position()`,
 `get_rope_points()`.
 
 Signals: `hooked(point, collider)`, `missed` (nothing in reach, or a surface that cannot be
-hooked), `released`.
+hooked), `released` (the rope let go, or `release()` cut a throw short).
 
 ## Good to know
 
 - Call `fire()` once per press, not every frame: each call starts a new throw.
+- Before you teleport the character, to a checkpoint for example, call `hook.release()` then
+  `hook.hide_return()`: a rope that still holds would pull it back at thousands of pixels a second.
+- `wraps` turned off while the rope is bent keeps the bends it has; the next throw goes straight.
 - The node draws at its own `z_index`. Put it under the character's sprite in the tree, or give
   it a lower `z_index`, to draw the rope behind the hand.
 - The hook bites anything on `collision_mask`. Keep the things the rope should pass through,
@@ -140,6 +143,11 @@ https://dimensionalmios.itch.io/almios-rope-cloth-2d
 
 It is one of the 15 Godot packs of the Almios Complete Collection:
 https://dimensionalmios.itch.io/almios-complete-collection
+
+## A rating helps
+
+If this hook helped your game, a rating on its itch.io page helps other developers find it:
+https://dimensionalmios.itch.io/almios-free-grappling-hook
 
 ## Demo
 
