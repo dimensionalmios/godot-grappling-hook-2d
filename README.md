@@ -51,7 +51,9 @@ air control when there is no rope, ask `hook.is_hooked()`.
 - The hook flies at `throw_speed` and stops on the first collider of `collision_mask`. Out of
   `reach` it comes back empty and `missed` is emitted.
 - Once it holds, `swing()` keeps the character within the rope's length and leaves the rest of
-  the velocity alone: gravity turns into a swing by itself.
+  the velocity alone: gravity turns into a swing by itself. The swing does not die out: let go at 69
+  degrees with nobody pushing, the character still swings 69 degrees two minutes later. For one that slows
+  down, take a little speed off while `hook.is_hooked()`: `velocity *= 1.0 - 0.3 * delta`.
 - The rope bends around every corner it meets and straightens when the character comes back. A
   bent rope keeps its length. Turn `wraps` off for a rope that goes straight through.
 - The hook and every bend follow the body they hold: a moving platform carries the rope with it.
