@@ -1,0 +1,8 @@
+Grappling Hook 2D (free)
+Credits and origin of the content
+
+The script, the icon and the demo of this pack are original work by Dimension Almios, covered by
+LICENSE.txt. The pictures of the demo (demo/assets: the knight, the islands, the beam and the sky)
+were drawn by our own scripts.
+
+No third-party assets are included. The demo uses Godot's built-in default font.
